@@ -151,3 +151,47 @@ Fingerprint-Gender-Age-Estimation/
         ├── register.html
         ├── report.html
         └── user_dashboard.html
+Installation & Setup
+1. Clone the repository
+git clone https://github.com/shravanitin21/Fingerprint-Gender-Age-Estimation.git
+cd Fingerprint-Gender-Age-Estimation
+2. Create a virtual environment
+python -m venv venv
+
+Activate it on Windows:
+
+venv\Scripts\activate
+3. Install dependencies
+pip install -r requirements.txt
+4. Configure environment variables
+
+Create a .env file in the project root.
+
+Use .env.example as a template:
+
+MONGO_URI=your_mongodb_connection_string
+FLASK_SECRET_KEY=your_secret_key
+
+Do not upload your .env file to GitHub.
+
+5. Run the application
+python app.py
+
+The application will run at:
+
+http://127.0.0.1:5000
+
+### 6. Save it
+
+Press:
+
+**Ctrl + S**
+
+### ⚠️ Important
+
+Don't put your **actual MongoDB connection string** anywhere in `README.md`.
+
+Only use:
+
+```text
+MONGO_URI=your_mongodb_connection_string
