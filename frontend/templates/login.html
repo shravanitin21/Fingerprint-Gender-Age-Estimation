@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - BioMetricX</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: linear-gradient(
+          135deg,
+          #0a0e27 0%,
+          #1a1f3a 50%,
+          #0f1419 100%
+        );
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.15) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        top: -300px;
+        right: -300px;
+        animation: pulse 8s ease-in-out infinite;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(168, 85, 247, 0.12) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        bottom: -250px;
+        left: -250px;
+        animation: pulse 6s ease-in-out infinite reverse;
+      }
+
+      .forgot-password {
+        text-align: right;
+        margin-top: 12px;
+      }
+      .forgot-password .auth-link {
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+        background: none;
+        border: none;
+        color: #a78bfa;
+        font-size: 13px;
+      }
+      .forgot-password .auth-link:hover {
+        color: #c4b5fd;
+        text-decoration: underline;
+      }
+
+      form {
+        margin-top: 32px;
+      }
+
+      button[type="submit"] {
+        width: 100%;
+        padding: 16px 20px;
+        margin-top: 8px;
+        font-size: 16px;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+
+    <div class="auth-container">
+      <div class="auth-icon-wrap">🔐</div>
+      <h2>Login</h2>
+      <p class="auth-subtitle">Sign in to your account</p>
+
+      <form method="POST">
+        <div class="input-wrapper">
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+            {%
+            if
+            error
+            %}class="error"
+            {%
+            endif
+            %}
+          />
+          <span class="input-icon">✉️</span>
+        </div>
+        {% if error %}
+        <div class="error-message show">Invalid email or password</div>
+        {% endif %}
+
+        <div class="input-wrapper">
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+            {%
+            if
+            error
+            %}class="error"
+            {%
+            endif
+            %}
+          />
+          <span class="input-icon">🔑</span>
+        </div>
+        {% if error %}
+        <div class="error-message show">
+          Please check your credentials and try again
+        </div>
+        {% endif %}
+
+        <div class="forgot-password">
+          <a href="#" class="auth-link">Forgot password?</a>
+        </div>
+
+        <button type="submit">Login</button>
+      </form>
+
+      <div class="divider">or</div>
+      <a href="{{ url_for('register') }}" class="auth-link"
+        >Don't have an account? Register</a
+      >
+    </div>
+  </body>
+</html>

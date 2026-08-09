@@ -1,0 +1,38 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Temporary uploaded files
+temp_uploads/
+
+# Local database
+database/users.db
+
+# IDE settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Unused ML models
+backend/models/best_gender_model.h5
+backend/models/gender_cnn_model.h5
+backend/models/gender_cnn_model.keras
+backend/models/gender_mobilenet_model.h5
+backend/models/gender_model.h5
+backend/models/rf_model.pkl
+
+# Dataset
+backend/dataset/

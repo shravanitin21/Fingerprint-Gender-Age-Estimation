@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prediction Report - BioMetricX</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      body {
+        padding: 44px 20px 64px;
+      }
+
+      .wrapper {
+        max-width: 800px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+        animation: fadeUp 0.55s ease-out;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="wrapper">
+      <!-- Header -->
+      <div class="report-header">
+        <div class="report-icon">🧬</div>
+        <div class="report-title">
+          <h1>BioMetricX Report</h1>
+          <p>Fingerprint Gender &amp; Age Estimation Analysis</p>
+        </div>
+        <div class="report-meta">
+          <div class="id-label">Report ID</div>
+          <div class="id-value">#BMX-{{ report_id }}</div>
+          <div class="ts">{{ timestamp }}</div>
+        </div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-dot"></div>
+        <span class="status-ok">ANALYSIS COMPLETE</span>
+        <span class="status-sep">|</span>
+        <span>{{ filename if filename else 'N/A' }}</span>
+        <span class="status-sep">|</span>
+        <span>{{ prediction_count }} record(s)</span>
+      </div>
+
+      <!-- Current Prediction -->
+      <div class="section-card">
+        <div class="section-heading">🔬 Current Prediction</div>
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="label">Gender</span>
+            <span class="value">{{ gender }}</span>
+          </div>
+          <div class="result-item">
+            <span class="label">Age Group</span>
+            <span class="value">{{ age }}</span>
+          </div>
+          <div class="result-item">
+            <span class="label">Hand</span>
+            <span class="value plain">{{ hand }}</span>
+          </div>
+          <div class="result-item">
+            <span class="label">Finger</span>
+            <span class="value plain">{{ finger }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confidence -->
+      <div class="section-card">
+        <div class="section-heading">📊 Confidence Analysis</div>
+        <div class="confidence-row">
+          <div
+            class="conf-number {% if confidence >= 80 %}{% elif confidence >= 60 %}medium{% else %}low{% endif %}"
+          >
+            {{ confidence }}%
+          </div>
+          <div class="conf-bar-wrap">
+            <div class="conf-bar-label">
+              {% if confidence >= 80 %}High Confidence — Strong prediction
+              signal {% elif confidence >= 60 %}Medium Confidence — Moderate
+              prediction signal {% else %}Low Confidence — Weak prediction
+              signal{% endif %}
+            </div>
+            <div class="conf-bar">
+              <div
+                class="conf-fill {% if confidence < 80 and confidence >= 60 %}medium{% elif confidence < 60 %}low{% endif %}"
+                id="confFill"
+                data-confidence="{{ confidence }}"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="section-card">
+        <div class="section-heading">📝 Summary</div>
+        <div class="summary-note">
+          The fingerprint analysis identified the subject as
+          <strong>{{ gender }}</strong> with an estimated age group of
+          <strong>{{ age }}</strong>. The scan was performed on the
+          <strong>{{ finger }}</strong> finger of the
+          <strong>{{ hand }}</strong> hand. The model returned a confidence
+          score of <strong>{{ confidence }}%</strong>, indicating a {% if
+          confidence >= 80 %}high{% elif confidence >= 60 %}moderate{% else
+          %}low{% endif %} level of certainty in this prediction.
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="section-card">
+        <div class="section-heading">
+          📜 Prediction History — {{ prediction_count }} record(s)
+        </div>
+        {% if history %}
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Gender</th>
+              <th>Age Group</th>
+              <th>Hand / Finger</th>
+              <th>Confidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pred in history[::-1] %}
+            <tr>
+              <td>{{ pred.timestamp }}</td>
+              <td>{{ pred.gender }}</td>
+              <td>{{ pred.age }}</td>
+              <td>{{ pred.hand }} / {{ pred.finger }}</td>
+              <td>
+                {% if pred.confidence >= 80 %}<span class="badge"
+                  >{{ pred.confidence }}%</span
+                >
+                {% elif pred.confidence >= 60 %}<span class="badge medium"
+                  >{{ pred.confidence }}%</span
+                >
+                {% else %}<span class="badge low">{{ pred.confidence }}%</span
+                >{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="no-history">
+          No prediction history found for this fingerprint.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn btn-print" onclick="window.print()">
+          🖨️ Print Report
+        </button>
+        <a href="{{ url_for('predict') }}" class="btn btn-secondary"
+          >← Back to Predict</a
+        >
+        <a href="{{ url_for('home') }}" class="btn btn-primary">🏠 Home</a>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", function () {
+        const fill = document.getElementById("confFill");
+        if (fill)
+          fill.style.width = (fill.getAttribute("data-confidence") || 0) + "%";
+      });
+
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const orbs = Array.from({ length: 6 }, (_, i) => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 120 + Math.random() * 180,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        hue: i % 2 === 0 ? 245 : 190,
+        alpha: 0.07 + Math.random() * 0.07,
+      }));
+
+      const dots = Array.from({ length: 40 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.5 + 0.5,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.35 + 0.1,
+      }));
+
+      let gridOffset = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        gridOffset = (gridOffset + 0.15) % 48;
+        ctx.strokeStyle = "rgba(99,102,241,0.06)";
+        ctx.lineWidth = 1;
+        for (let x = -48 + gridOffset; x < canvas.width + 48; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = -48 + gridOffset; y < canvas.height + 48; y += 48) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+        orbs.forEach((o) => {
+          o.x += o.vx;
+          o.y += o.vy;
+          if (o.x < -o.r) o.x = canvas.width + o.r;
+          if (o.x > canvas.width + o.r) o.x = -o.r;
+          if (o.y < -o.r) o.y = canvas.height + o.r;
+          if (o.y > canvas.height + o.r) o.y = -o.r;
+          const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+          g.addColorStop(0, `hsla(${o.hue},80%,65%,${o.alpha})`);
+          g.addColorStop(1, `hsla(${o.hue},80%,65%,0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        dots.forEach((d) => {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0) d.x = canvas.width;
+          if (d.x > canvas.width) d.x = 0;
+          if (d.y < 0) d.y = canvas.height;
+          if (d.y > canvas.height) d.y = 0;
+          ctx.fillStyle = `rgba(165,180,252,${d.alpha})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    </script>
+  </body>
+</html>

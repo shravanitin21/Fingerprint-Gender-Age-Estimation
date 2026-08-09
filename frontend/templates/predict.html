@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fingerprint Prediction - BioMetricX</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 100vh;
+        position: relative;
+        z-index: 2;
+        padding-top: 65px;
+      }
+
+      .panel-left {
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-right: 1px solid var(--border);
+        position: relative;
+      }
+
+      .panel-left::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 1px;
+        height: 100%;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          var(--indigo),
+          var(--cyan),
+          transparent
+        );
+        opacity: 0.5;
+      }
+
+      .panel-right {
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow-y: auto;
+        max-height: 100vh;
+      }
+
+      .upload-title {
+        font-size: 26px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff 30%, #c4b5fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 6px;
+        letter-spacing: -0.3px;
+      }
+
+      .upload-subtitle {
+        font-size: 14px;
+        color: var(--sub);
+        margin-bottom: 32px;
+      }
+
+      .btn-analyze {
+        width: 100%;
+        padding: 15px 20px;
+        font-size: 15px;
+        border-radius: 12px;
+        margin-top: 0;
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 400px;
+        text-align: center;
+        gap: 16px;
+        opacity: 0.5;
+      }
+      .empty-state .empty-icon {
+        font-size: 64px;
+      }
+      .empty-state h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--sub);
+      }
+      .empty-state p {
+        font-size: 13px;
+        color: var(--muted);
+        max-width: 240px;
+        line-height: 1.6;
+      }
+
+      .result-panel {
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .fp-image-wrap {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .fp-image-wrap img {
+        width: 180px;
+        border-radius: 14px;
+        border: 2px solid rgba(99, 102, 241, 0.35);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        animation: scaleIn 0.4s ease-out;
+      }
+
+      .result-card {
+        background: rgba(7, 9, 26, 0.8);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 12px;
+        padding: 14px 16px;
+        transition: all 0.25s;
+      }
+      .result-card:hover {
+        border-color: rgba(99, 102, 241, 0.45);
+        background: rgba(99, 102, 241, 0.07);
+        transform: translateY(-2px);
+      }
+
+      .action-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .btn-report,
+      .btn-back {
+        width: 100%;
+        padding: 13px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+
+      .history-section {
+        position: relative;
+        z-index: 2;
+        margin: 0 40px 48px;
+        padding-top: 36px;
+        border-top: 1px solid var(--border);
+      }
+
+      .btn-clear {
+        margin-top: 16px;
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+
+      /* ── NAV AVATAR ── */
+      .user-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        flex-shrink: 0;
+      }
+      .user-avatar:hover {
+        transform: scale(1.12);
+        box-shadow: 0 4px 18px rgba(99, 102, 241, 0.65);
+      }
+
+      @media (max-width: 768px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .panel-left {
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+          padding: 32px 24px;
+        }
+        .panel-right {
+          padding: 32px 24px;
+          max-height: none;
+        }
+        .history-section {
+          margin: 0 24px 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-icon">🔍</div>
+      <div>
+        <div class="header-title">BioMetricX</div>
+        <div class="header-sub">Fingerprint Analysis</div>
+      </div>
+      <div class="header-status">
+        <div class="status-dot"></div>
+        <span>SYSTEM READY</span>
+      </div>
+      <!-- Dashboard avatar -->
+      <a
+        href="{{ url_for('dashboard') }}"
+        class="user-avatar"
+        title="{{ user }}'s Dashboard"
+      >
+        {{ user[0]|upper }}
+      </a>
+    </div>
+
+    <div class="layout">
+      <!-- LEFT: Upload -->
+      <div class="panel-left">
+        <div class="upload-title">Fingerprint Prediction</div>
+        <div class="upload-subtitle">
+          Upload a fingerprint image to analyze gender, age and biometric
+          details.
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+          <input
+            type="file"
+            name="fingerprint"
+            id="fileInput"
+            required
+            accept="image/*"
+            onchange="handleFileSelect(event)"
+          />
+          <label for="fileInput" class="file-upload-label">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">Choose Fingerprint Image</div>
+            <div class="upload-hint">PNG, JPG or JPEG (Max 10MB)</div>
+            <div class="file-name" id="fileName"></div>
+          </label>
+          <button type="submit" id="submitBtn" class="btn-analyze">
+            Analyze Fingerprint
+          </button>
+        </form>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Analyzing fingerprint...</p>
+        </div>
+      </div>
+
+      <!-- RIGHT: Results -->
+      <div class="panel-right">
+        {% if gender or hand %}
+        <div class="result-panel">
+          <div class="result-panel-title">🔬 Analysis Result</div>
+
+          {% if image_b64 %}
+          <div class="fp-image-wrap">
+            <img
+              src="data:image/png;base64,{{ image_b64 }}"
+              alt="Fingerprint"
+            />
+          </div>
+          {% endif %}
+
+          <div class="result-grid">
+            {% if gender %}
+            <div class="result-card">
+              <div class="result-label">Gender</div>
+              <div class="result-value">{{ gender }}</div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">Age Group</div>
+              <div class="result-value">{{ age }}</div>
+            </div>
+            {% endif %} {% if hand %}
+            <div class="result-card">
+              <div class="result-label">Hand</div>
+              <div class="result-value">{{ hand }}</div>
+            </div>
+            {% endif %} {% if finger %}
+            <div class="result-card">
+              <div class="result-label">Finger</div>
+              <div class="result-value">{{ finger }}</div>
+            </div>
+            {% endif %} {% if confidence %}
+            <div class="result-card confidence-card">
+              <div class="result-label">Confidence Score</div>
+              <div class="result-value">{{ confidence }}%</div>
+              <div class="confidence-bar">
+                <div
+                  class="confidence-fill"
+                  data-confidence="{{ confidence }}"
+                ></div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="action-btns">
+            <form action="{{ url_for('report') }}" method="GET">
+              <input type="hidden" name="gender" value="{{ gender }}" />
+              <input type="hidden" name="age" value="{{ age }}" />
+              <input type="hidden" name="hand" value="{{ hand }}" />
+              <input type="hidden" name="finger" value="{{ finger }}" />
+              <input type="hidden" name="confidence" value="{{ confidence }}" />
+              <input type="hidden" name="filename" value="{{ filename }}" />
+              <button type="submit" class="btn-report">
+                📄 Generate Report
+              </button>
+            </form>
+            <form action="{{ url_for('home') }}" method="GET">
+              <button type="submit" class="btn-back">← Back to Home</button>
+            </form>
+          </div>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>No Analysis Yet</h3>
+          <p>
+            Upload a fingerprint image on the left to see prediction results
+            here.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- History -->
+    {% if history %}
+    <div class="history-section">
+      <div class="history-title">📜 Recent Predictions</div>
+      <div class="history-list">
+        {% for pred in history[::-1] %}
+        <div class="history-item">
+          <div class="history-time">{{ pred.timestamp }}</div>
+          <div class="history-details">
+            <div class="history-detail-item">
+              <span class="history-label">Gender:</span
+              ><span>{{ pred.gender }}</span>
+            </div>
+            <div class="history-detail-item">
+              <span class="history-label">Age:</span><span>{{ pred.age }}</span>
+            </div>
+            <div class="history-detail-item">
+              <span class="history-label">Hand/Finger:</span
+              ><span>{{ pred.hand }} – {{ pred.finger }}</span>
+            </div>
+          </div>
+          <div class="history-confidence">
+            {% if pred.confidence >= 80 %}
+            <span class="confidence-badge">{{ pred.confidence }}%</span>
+            {% elif pred.confidence >= 60 %}
+            <span class="confidence-badge medium">{{ pred.confidence }}%</span>
+            {% else %}
+            <span class="confidence-badge low">{{ pred.confidence }}%</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <form action="{{ url_for('clear_history') }}" method="POST">
+        <button type="submit" class="btn-clear">🗑️ Clear History</button>
+      </form>
+    </div>
+    {% elif not (gender or hand) %}
+    <div class="history-section">
+      <div class="history-title">📜 Recent Predictions</div>
+      <div class="no-history">
+        No predictions yet. Upload a fingerprint to get started!
+      </div>
+    </div>
+    {% endif %}
+
+    <script>
+      function handleFileSelect(event) {
+        const file = event.target.files[0];
+        const fileName = document.getElementById("fileName");
+        if (file) {
+          fileName.textContent = `Selected: ${file.name}`;
+          fileName.classList.add("show");
+        }
+      }
+
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", function () {
+          document.getElementById("loading").classList.add("show");
+          document.getElementById("submitBtn").disabled = true;
+          document.getElementById("submitBtn").textContent = "Analyzing...";
+        });
+
+      window.addEventListener("DOMContentLoaded", function () {
+        const fill = document.querySelector(".confidence-fill");
+        if (fill)
+          fill.style.width = (fill.getAttribute("data-confidence") || 0) + "%";
+      });
+
+      // Canvas background
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const orbs = Array.from({ length: 6 }, (_, i) => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 120 + Math.random() * 180,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        hue: i % 2 === 0 ? 245 : 190,
+        alpha: 0.07 + Math.random() * 0.07,
+      }));
+
+      const dots = Array.from({ length: 40 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.5 + 0.5,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.3 + 0.08,
+      }));
+
+      let gridOffset = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        gridOffset = (gridOffset + 0.15) % 48;
+        ctx.strokeStyle = "rgba(99,102,241,0.05)";
+        ctx.lineWidth = 1;
+        for (let x = -48 + gridOffset; x < canvas.width + 48; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = -48 + gridOffset; y < canvas.height + 48; y += 48) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+        orbs.forEach((o) => {
+          o.x += o.vx;
+          o.y += o.vy;
+          if (o.x < -o.r) o.x = canvas.width + o.r;
+          if (o.x > canvas.width + o.r) o.x = -o.r;
+          if (o.y < -o.r) o.y = canvas.height + o.r;
+          if (o.y > canvas.height + o.r) o.y = -o.r;
+          const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+          g.addColorStop(0, `hsla(${o.hue},80%,65%,${o.alpha})`);
+          g.addColorStop(1, `hsla(${o.hue},80%,65%,0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        dots.forEach((d) => {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0) d.x = canvas.width;
+          if (d.x > canvas.width) d.x = 0;
+          if (d.y < 0) d.y = canvas.height;
+          if (d.y > canvas.height) d.y = 0;
+          ctx.fillStyle = `rgba(165,180,252,${d.alpha})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    </script>
+  </body>
+</html>

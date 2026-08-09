@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home - BioMetricX</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      body {
+        overflow-x: hidden;
+        background: #0a0e27;
+      }
+
+      .bg-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .bg-gradient {
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.3;
+        animation: float 20s ease-in-out infinite;
+      }
+      .bg-gradient:nth-child(1) {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        top: -200px;
+        left: -200px;
+      }
+      .bg-gradient:nth-child(2) {
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        bottom: -200px;
+        right: -200px;
+        animation-delay: -10s;
+      }
+      .bg-gradient:nth-child(3) {
+        background: linear-gradient(135deg, #06b6d4, #3b82f6);
+        top: 50%;
+        left: 50%;
+        animation-delay: -5s;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        33% {
+          transform: translate(100px, -100px) scale(1.1);
+        }
+        66% {
+          transform: translate(-100px, 100px) scale(0.9);
+        }
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        padding-top: 100px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 40px;
+      }
+
+      /* ── NAV AVATAR ── */
+      .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        font-size: 15px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        vertical-align: middle;
+        margin-left: 4px;
+        flex-shrink: 0;
+      }
+      .user-avatar:hover {
+        transform: scale(1.12);
+        box-shadow: 0 4px 18px rgba(99, 102, 241, 0.65);
+      }
+
+      /* Hero */
+      .hero {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 60px;
+        padding: 60px 0;
+      }
+      .hero-content {
+        flex: 1;
+        animation: slideInLeft 1s ease-out;
+      }
+
+      h1 {
+        font-size: 56px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 24px;
+        background: linear-gradient(135deg, #ffffff 0%, #a78bfa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero p {
+        font-size: 20px;
+        color: var(--sub);
+        line-height: 1.6;
+        margin-bottom: 32px;
+      }
+
+      .hero-visual {
+        flex: 1;
+        position: relative;
+        animation: slideInRight 1s ease-out;
+      }
+
+      .fingerprint-visual {
+        width: 100%;
+        height: 500px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .fingerprint-circle {
+        position: absolute;
+        border: 2px solid rgba(99, 102, 241, 0.3);
+        border-radius: 50%;
+        animation: pulse-ring 3s ease-out infinite;
+      }
+      .fingerprint-circle:nth-child(1) {
+        width: 150px;
+        height: 150px;
+      }
+      .fingerprint-circle:nth-child(2) {
+        width: 250px;
+        height: 250px;
+        animation-delay: 0.5s;
+      }
+      .fingerprint-circle:nth-child(3) {
+        width: 350px;
+        height: 350px;
+        animation-delay: 1s;
+      }
+      .fingerprint-circle:nth-child(4) {
+        width: 450px;
+        height: 450px;
+        animation-delay: 1.5s;
+      }
+
+      .fingerprint-core {
+        position: relative;
+        z-index: 10;
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 60px rgba(99, 102, 241, 0.6);
+        animation: rotate-slow 20s linear infinite;
+      }
+      .fingerprint-core svg {
+        width: 64px;
+        height: 64px;
+        fill: none;
+        stroke: white;
+        stroke-width: 1.2;
+        stroke-linecap: round;
+      }
+
+      /* Features */
+      .features {
+        padding: 100px 0;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 32px;
+      }
+      .feature-card h3 {
+        font-size: 24px;
+        margin-bottom: 12px;
+      }
+      .feature-card p {
+        color: var(--sub);
+        line-height: 1.6;
+      }
+
+      /* Steps */
+      .how-it-works {
+        padding: 100px 0;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 40px;
+        margin-top: 60px;
+      }
+      .step {
+        text-align: center;
+        position: relative;
+      }
+      .step-number {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 auto 24px;
+        box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+        position: relative;
+        z-index: 1;
+      }
+      .step::before {
+        content: "";
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.3),
+          transparent
+        );
+        z-index: 0;
+      }
+      .step:last-child::before {
+        display: none;
+      }
+      .step h3 {
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+      .step p {
+        color: var(--sub);
+        line-height: 1.6;
+      }
+
+      /* About */
+      .about {
+        padding: 100px 0;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .about-content {
+        display: flex;
+        align-items: center;
+        gap: 60px;
+        margin-top: 40px;
+      }
+      .about-text {
+        flex: 1;
+      }
+      .about-text p {
+        font-size: 18px;
+        color: var(--sub);
+        line-height: 1.8;
+        margin-bottom: 20px;
+      }
+      .about-visual {
+        flex: 1;
+        height: 400px;
+        background: rgba(99, 102, 241, 0.05);
+        border-radius: 20px;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .about-icon {
+        font-size: 120px;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      footer {
+        padding: 40px 0;
+        text-align: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(10, 14, 39, 0.8);
+      }
+      footer p {
+        color: #64748b;
+      }
+
+      @media (max-width: 968px) {
+        .hero {
+          flex-direction: column;
+          text-align: center;
+        }
+        h1 {
+          font-size: 42px;
+        }
+        .about-content {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-animation">
+      <div class="bg-gradient"></div>
+      <div class="bg-gradient"></div>
+      <div class="bg-gradient"></div>
+    </div>
+
+    <nav>
+      <div class="nav-container">
+        <div class="logo-nav">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C9.5 2 7.3 3.1 5.8 4.8" />
+              <path d="M18.2 4.8C16.7 3.1 14.5 2 12 2" />
+              <path d="M4 9.2C3.4 10.1 3 11.2 3 12.3c0 2.4.7 4.6 1.8 6.5" />
+              <path d="M21 12.3c0-1.1-.4-2.2-1-3.1" />
+              <path d="M7 19.5C8.4 21 10.1 22 12 22s3.6-1 5-2.5" />
+              <path d="M12 6c-3.3 0-6 2.7-6 6 0 1.5.3 2.9.8 4.1" />
+              <path d="M18 12c0-3.3-2.7-6-6-6" />
+              <path d="M15.5 17.5c.9-1.5 1.5-3.2 1.5-5.5" />
+              <path d="M12 10c-1.1 0-2 .9-2 2 0 .8.1 1.6.4 2.3" />
+              <path d="M14 12c0-1.1-.9-2-2-2" />
+              <path d="M13.5 15.8c.3-.6.5-1.2.5-1.8" />
+            </svg>
+          </div>
+          <span>BioMetricX</span>
+        </div>
+        <div class="nav-buttons">
+          <form
+            action="{{ url_for('predict') }}"
+            method="GET"
+            style="display: inline"
+          >
+            <button type="submit" class="nav-btn btn-primary">
+              Go to Prediction
+            </button>
+          </form>
+          <form
+            action="{{ url_for('logout') }}"
+            method="GET"
+            style="display: inline"
+          >
+            <button type="submit" class="nav-btn btn-secondary">Logout</button>
+          </form>
+          <!-- User dashboard avatar -->
+          <a
+            href="{{ url_for('dashboard') }}"
+            class="user-avatar"
+            title="{{ user }}'s Dashboard"
+          >
+            {{ user[0]|upper }}
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero container">
+        <div class="hero-content">
+          <div class="welcome-badge">👋 Welcome, {{ user }}!</div>
+          <h1>BioMetricX Fingerprint-based Gender and Age Group Estimation</h1>
+          <p>
+            Experience the power of machine learning in biometric
+            identification. Our cutting-edge ML system analyzes fingerprint
+            ridge patterns with unprecedented accuracy and speed.
+          </p>
+          <form action="{{ url_for('predict') }}" method="GET">
+            <button
+              type="submit"
+              class="nav-btn btn-primary"
+              style="padding: 16px 40px; font-size: 16px"
+            >
+              Start Prediction →
+            </button>
+          </form>
+        </div>
+        <div class="hero-visual">
+          <div class="fingerprint-visual">
+            <div class="fingerprint-circle"></div>
+            <div class="fingerprint-circle"></div>
+            <div class="fingerprint-circle"></div>
+            <div class="fingerprint-circle"></div>
+            <div class="fingerprint-core">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C9.5 2 7.3 3.1 5.8 4.8" />
+                <path d="M18.2 4.8C16.7 3.1 14.5 2 12 2" />
+                <path d="M4 9.2C3.4 10.1 3 11.2 3 12.3c0 2.4.7 4.6 1.8 6.5" />
+                <path d="M21 12.3c0-1.1-.4-2.2-1-3.1" />
+                <path d="M7 19.5C8.4 21 10.1 22 12 22s3.6-1 5-2.5" />
+                <path d="M12 6c-3.3 0-6 2.7-6 6 0 1.5.3 2.9.8 4.1" />
+                <path d="M18 12c0-3.3-2.7-6-6-6" />
+                <path d="M15.5 17.5c.9-1.5 1.5-3.2 1.5-5.5" />
+                <path d="M12 10c-1.1 0-2 .9-2 2 0 .8.1 1.6.4 2.3" />
+                <path d="M14 12c0-1.1-.9-2-2-2" />
+                <path d="M13.5 15.8c.3-.6.5-1.2.5-1.8" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="features">
+        <div class="container">
+          <div class="section-title">
+            <h2>Why Choose Our System?</h2>
+            <p>Powered by state-of-the-art machine learning algorithms</p>
+          </div>
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon">⚡</div>
+              <h3>Super Fast</h3>
+              <p>
+                Process fingerprint analysis in milliseconds with our optimized
+                convolution neural network architecture.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🎯</div>
+              <h3>High Accuracy</h3>
+              <p>
+                Achieve measured accuracy rates with our deep learning models
+                trained on thousands of samples.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🔒</div>
+              <h3>Secure & Private</h3>
+              <p>
+                Your biometric data is encrypted and processed with the highest
+                security standards in mind.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="how-it-works container">
+        <div class="section-title">
+          <h2>How It Works</h2>
+          <p>Simple, fast, and accurate fingerprint recognition in 3 steps</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <h3>Upload Image</h3>
+            <p>
+              Submit your fingerprint image through our secure upload system
+            </p>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <h3>AI Analysis</h3>
+            <p>Our ML model processes unique patterns and minutiae points</p>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <h3>Get Results</h3>
+            <p>Receive instant predictions with confidence scores</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about">
+        <div class="container">
+          <div class="section-title"><h2>About Our Technology</h2></div>
+          <div class="about-content">
+            <div class="about-text">
+              <p>
+                Our fingerprint recognition system leverages cutting-edge
+                machine learning algorithms to provide accurate and reliable
+                biometric identification. Built on advanced convolutional neural
+                networks, the system can detect and analyze intricate
+                fingerprint patterns with remarkable precision.
+              </p>
+              <p>
+                We've trained our models on extensive datasets, ensuring robust
+                performance across various fingerprint types and qualities.
+              </p>
+              <p>
+                Whether you're working in security, forensics, or identity
+                verification, our platform delivers the speed and accuracy you
+                need.
+              </p>
+            </div>
+            <div class="about-visual">
+              <div class="about-icon">🧬</div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-number">83.99%</div>
+              <div class="stat-label">Accuracy Rate</div>
+            </div>
+            <div class="stat">
+              <div class="stat-number">&lt;100ms</div>
+              <div class="stat-label">Processing Time</div>
+            </div>
+            <div class="stat">
+              <div class="stat-number">1K+</div>
+              <div class="stat-label">Samples Analyzed</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>
+          &copy; 2026 BioMetricX. All rights reserved. | Powered by Advanced AI
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
