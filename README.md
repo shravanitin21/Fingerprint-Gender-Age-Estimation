@@ -1,6 +1,6 @@
 # Fingerprint Gender & Age Group Estimation
 
-A machine learning-based web application that analyzes fingerprint images to predict **gender** and estimate an **age group**. The application is built using Python, Flask, OpenCV, Scikit-image, Scikit-learn, MongoDB, and a web-based frontend.
+A machine learning-based web application that analyzes fingerprint images to predict **gender** and estimate an **age group**. The application is built using Python, Flask, OpenCV, Scikit-image, Scikit-learn, MongoDB, and a web-based frontend. 
 
 ## Project Overview
 
